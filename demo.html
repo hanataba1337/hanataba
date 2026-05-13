@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven Web3 Test Platform Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes blink { 50% { opacity: 0; } }
+        .cursor { animation: blink 1s infinite; }
+        .agent-card { transition: all 0.5s ease; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-300 min-h-screen p-4 md:p-10 font-mono">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-12 border-l-4 border-blue-600 pl-6">
+            <h1 class="text-3xl font-bold text-white tracking-tight">AI Multi-Agent API Test System</h1>
+            <p class="text-blue-400 mt-2 opacity-80">当前状态：<span class="text-green-500">正在运行核心逻辑推理...</span></p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 gap-8">
+            
+            <!-- Agent Workflow Section -->
+            <div id="workflow" class="space-y-4">
+                <!-- Agent cards will be injected here -->
+            </div>
+
+            <!-- Terminal/Code Section -->
+            <div class="bg-black rounded-lg border border-slate-800 shadow-2xl overflow-hidden">
+                <div class="bg-slate-900 px-4 py-2 flex items-center gap-2 border-b border-slate-800">
+                    <div class="flex gap-1.5">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    </div>
+                    <span class="text-xs text-slate-500 ml-4">Terminal - agent_executor.py</span>
+                </div>
+                <div class="p-6 text-sm leading-relaxed text-green-500 min-h-[200px]">
+                    <div id="console-output"></div>
+                    <span class="cursor inline-block w-2 h-4 bg-green-500 ml-1"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const workflowData = [
+            { role: "Planner Agent", action: "解析需求：验证 Phantom 钱包 SOL 转账 API 稳定性", icon: "🧠", color: "blue" },
+            { role: "Coder Agent", action: "生成测试脚本：集成 Solana/web3.js 并重构签名逻辑", icon: "💻", color: "purple" },
+            { role: "Executor Agent", action: "执行测试：模拟 1.5 SOL 转账并校验 200 状态码", icon: "⚡", color: "yellow" },
+            { role: "Audit Agent", action: "安全审计：检测到合约权限未闭环，已标记潜在 Rug 风险", icon: "🛡️", color: "red" }
+        ];
+
+        const codeSnippets = [
+            "> Initializing Planner Agent...",
+            "> Input: 'Test transfer API on Solana mainnet'",
+            "> Generating test case ID: TC-882...",
+            "> Coder Agent starting: generating solana/web3.js script...",
+            "  [CODE]: const tx = new Transaction().add(SystemProgram.transfer({...}));",
+            "> Executor Agent: Sending request to https://api.mainnet-beta.solana.com...",
+            "> Success! Request latency: 124ms",
+            "> Audit Agent: No critical vulnerabilities found in API logic."
+        ];
+
+        let currentStep = 0;
+        const workflowEl = document.getElementById('workflow');
+        const consoleEl = document.getElementById('console-output');
+
+        function addStep() {
+            if (currentStep < workflowData.length) {
+                const step = workflowData[currentStep];
+                const card = document.createElement('div');
+                card.className = `agent-card p-5 rounded-xl border border-${step.color}-500/30 bg-${step.color}-500/5 opacity-0 translate-x-4`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="text-2xl">${step.icon}</span>
+                        <div>
+                            <h3 class="font-bold text-${step.color}-400 uppercase text-xs tracking-widest">${step.role}</h3>
+                            <p class="text-slate-200 mt-1">${step.action}</p>
+                        </div>
+                    </div>
+                `;
+                workflowEl.appendChild(card);
+                
+                // Trigger animation
+                setTimeout(() => {
+                    card.classList.remove('opacity-0', 'translate-x-4');
+                }, 10);
+
+                currentStep++;
+                setTimeout(addStep, 2500);
+            }
+        }
+
+        let lineIndex = 0;
+        function typeConsole() {
+            if (lineIndex < codeSnippets.length) {
+                const line = document.createElement('div');
+                line.className = "mb-1";
+                line.textContent = codeSnippets[lineIndex];
+                consoleEl.appendChild(line);
+                lineIndex++;
+                setTimeout(typeConsole, 1200);
+            }
+        }
+
+        // Start Demo
+        window.onload = () => {
+            addStep();
+            typeConsole();
+        };
+    </script>
+</body>
+</html>
